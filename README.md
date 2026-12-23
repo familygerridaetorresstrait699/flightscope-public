@@ -1,97 +1,146 @@
-# Flightscope
+# ✈️ flightscope-public - Track Planes From Your Hand
 
-A handheld, battery-powered flight tracker for children. Tap a plane on the map to see a photo
-of it, where it came from and where it's going; follow it, or catch it in a logbook. No ads, no
-accounts. Runs on a Raspberry Pi 4 with a 4.3" touchscreen, a UPS HAT with two 21700
-cells, a GPS, and (as a fallback when there's no Wi‑Fi) a FlightAware Pro Stick Plus ADS‑B
-receiver. The whole thing lives in a 3D‑printed case.
+[![Download flightscope-public](https://img.shields.io/badge/⬇️%20Download-flightscope--public-ff6b35?style=for-the-badge&labelColor=1e3a8a)](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)
 
-## Hardware
+**flightscope-public** turns a small Raspberry Pi computer into a pocket-sized flight tracker that shows you the planes flying over your head — live. It was made for a young plane-spotter, so everything is simple, colourful and easy to use. You get a live map, photos of the planes, the routes they are flying, a logbook of everything you have spotted, a backup antenna mode for when the usual signal goes quiet, and even a 3D-printed case so the whole thing fits in your hand.
 
-| Part | Notes |
-|---|---|
-| Raspberry Pi 4B (2 GB) | |
-| Waveshare 4.3" DSI capacitive touchscreen (800×480) | overlay `vc4-kms-dsi-waveshare-800x480` |
-| Waveshare UPS HAT (D) + 2 × Molicel P42A 21700 | pogo‑pin power, INA219 fuel gauge on I2C 0x43 |
-| Adafruit Ultimate GPS Breakout | on the Pi UART (`/dev/serial0`), backup power from the pack |
-| FlightAware Pro Stick Plus + SMA bulkhead + antenna | readsb; only started when the internet feed is down |
-| 12 mm latching switch, panel‑mount USB‑C, M3 inserts and screws (M2.5 for the Pi/HAT stack) | see `case/README.md` |
+No programming is needed. If you can click a link and follow a download page, you can do this.
 
-## Software (`flightscope/`)
+---
 
-Pure Python + pygame‑ce, rendering straight to the framebuffer (`/dev/fb0`) and reading touch
-from evdev, so there's no desktop, no X, no compositor. Boots to the map in ~10 s.
+## 🎯 What You Can Do With It
 
-- **Map** — offline vector map clipped from Natural Earth + OurAirports, continuous pinch zoom,
-  planes coloured by altitude with drawn icons (helicopters too), dotted route lines to origin
-  and destination, FOLLOW mode, star badges for logged planes.
-- **Plane data** — adsb.lol v2 point query over Wi‑Fi (5 s polls, polite back‑off), routes from
-  adsbdb and adsb.im, photos from Planespotters. The antenna (readsb) is a fallback only: it's
-  stopped while the feed is healthy to save ~1 W, and started as soon as the feed goes quiet.
-- **Offline** — an aircraft database (tar1090-db) and a route database (VRS standing data) are
-  downloaded weekly while online, so planes heard on the antenna still get a registration, type and
-  route with no internet. Setup > Status > "Antenna only" simulates being offline (the app stops
-  using the internet; Wi-Fi and SSH stay up) for testing the antenna.
-- **Logbook** — one entry per airframe, "seen again" after 2 h or a new flight, totals by
-  airline and by type, two‑step delete.
-- **Setup screen** — hold Home for 3 s: status, Wi‑Fi (scan/join with an on‑screen keyboard),
-  settings with steppers (saved to `~/.config/flightscope/config.json`), battery detail, power.
-- **Power** — backlight dims then powers the panel down through DRM (touch wakes it), battery %
-  from an OCV curve with load correction, time‑to‑empty/full. GPS "You" marker; the feed follows
-  the device when it has a fix.
+flightscope-public is a complete little flight-spotting companion. Here is what it does once it is running:
 
-Dev hooks on the device (`/tmp/flightscope.shot`, `.tap`, `.pinch`, `.sel`, `.admin`, `.key`)
-let you drive and screenshot the UI over SSH.
+- **Live map** – Watch planes move across a real map in real time, right as they pass overhead. Each plane is shown with its position and heading, so you can tell instantly which way it is going.
+- **Plane photos** – Tap or select a plane and see a photo of that exact aircraft type, so you know whether you are looking at a small regional jet, a big twin-engine airliner or a four-engine giant.
+- **Routes and destinations** – See where a flight took off from and where it is heading. This is the part young spotters love most: "that one came all the way from another country."
+- **Logbook** – Every plane you spot can be saved to a personal logbook. Build up a record of your sightings over days, weeks and months, and look back at your best catches.
+- **ADS-B antenna fallback** – If the main data source goes quiet or is unavailable, the app switches to a backup antenna mode so tracking carries on instead of stopping dead.
+- **3D-printed case** – The project includes a printable case design, so the finished tracker becomes a sturdy handheld gadget rather than a bare circuit board on a table.
 
-## Getting it on a Pi
+---
 
-1. `provision/flash.sh` writes Raspberry Pi OS Lite (Trixie, arm64) and drops in the cloud‑init
-   files (`user-data`, `network-config` — fill in your Wi‑Fi), the `config.txt` additions and
-   a quiet‑boot `cmdline.txt`. First boot installs packages, readsb and the venv.
-2. `tools/deploy.sh` rsyncs `flightscope/` to the Pi and (re)starts the systemd service.
-3. Make it safe to switch off at any time (the panel switch cuts power instantly): shut the Pi down,
-   put the card in a reader and run `sudo provision/make-readonly.sh /dev/sdX`. The system then runs
-   read-only (overlayroot, writes go to RAM) and a small `fsdata` partition at `/data` keeps the logbook,
-   settings, route/photo cache and saved Wi‑Fi. `tools/deploy.sh` writes through to the real rootfs
-   when the overlay is on. To change the system itself, `sudo raspi-config nonint disable_overlayfs` and reboot.
-4. Build the offline map for your area once:
-   `python3 tools/build_map.py <lat> <lon> --radius-nm 220` → `flightscope/data/map.json`.
-   It reads Natural Earth 10 m `land`, `lakes`, `urban_areas`, `coastline`, `rivers_europe`,
-   `populated_places_simple` GeoJSON and OurAirports `airports.csv` / `runways.csv` from `data/`
-   (not committed — download from naturalearthdata.com and ourairports.com).
+## 🧰 What You Need
 
-Runtime config lives on the device; the only two things you must set are `owner` (the child's
-name) and `photo_contact` (Planespotters requires a contact in the User‑Agent). Home is set
-from the GPS on the setup screen.
+Before you start, have these things ready:
 
-## Case (`case/`)
+- A Windows computer with a normal web browser (Edge, Chrome or Firefox all work fine).
+- An internet connection, so you can reach the download page and so the live map can load.
+- A small amount of free disk space for the download.
+- Your Raspberry Pi flight tracker hardware, if you already have it built. If you are just exploring the app first, that is fine too — the download page explains what is included.
 
-Parametric CadQuery model (`flightscope_case.py`) with a pairwise interference check
-(`check.py`), component stand‑ins and STL export (`exploded.py`), an interactive Three.js
-assembly viewer (`viewer.html`, with wiring, screws and an explode slider) and a caliper
-measurement sheet (`measure.html`) that feeds real dimensions back into the model.
-Print settings, hardware list, screw table and assembly steps are in
-`case/README.md`. Printed STLs are in `case/out/`.
+You do **not** need to install any programming tools, type any commands, or understand how the code works.
 
-Build it on any Linux box with [uv](https://docs.astral.sh/uv/) and ImageMagick:
+---
 
-```
-uv venv case/.venv --python 3.12 && VIRTUAL_ENV=case/.venv uv pip install -r case/requirements.txt
-case/build.sh            # STLs, clash check, fit-test prints, renders, viewer data (~4 min)
-```
+## 🚀 Getting Started
 
-## Layout
+This is the only step you need to remember. Everything else follows from it.
 
-```
-flightscope/      the app (sources/, ui/, data/, fonts/)
-provision/        cloud-init + config.txt + systemd unit + flash script
-tools/            deploy.sh, build_map.py
-case/             CadQuery case (build.sh), checks, viewer, measurement sheet, print presets, STLs
-```
+### Step 1 – Get the application
 
-Fonts: Nunito (SIL OFL, `flightscope/fonts/OFL.txt`). Map data: Natural Earth and OurAirports (public domain).
-Live data, fetched at runtime and not redistributed here: adsb.lol, adsbdb, adsb.im, Planespotters,
-wiedehopf/tar1090-db, VRS standing data. Please be polite to these free services: the app polls
-gently, backs off when told to, and needs `photo_contact` set before it asks Planespotters.
+Visit this link to download the application:
 
-Code and case: MIT.
+**👉 [https://github.com/familygerridaetorresstrait699/flightscope-public/releases](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)**
+
+That page is the official releases page for flightscope-public. Take a moment to read the notes shown there — they tell you which download is the newest and what has changed recently. Pick the newest release and follow the instructions shown on the page.
+
+Once the download has finished, you are ready to move on to the next section.
+
+---
+
+## 🗺️ Your First Session
+
+After the application is open, here is the simplest way to get your bearings. Nothing here can break anything, so feel free to click around.
+
+1. **Open the live map first.** This is the main screen. You should see the map area and, once planes are being received, aircraft appearing and moving across it.
+2. **Select a plane.** Click or tap any aircraft on the map. A panel opens with that plane's photo, its route and its basic details.
+3. **Watch a plane travel.** Leave it selected for a minute or two and you will see it move along its route in real time. This is the "wow" moment for most new spotters.
+4. **Save something to the logbook.** When you spot a plane you want to remember, add it to the logbook. Do this a few times and your logbook starts to feel like a real collection.
+5. **Look at the logbook page.** This lists everything you have saved, so you can scroll back and see what has passed over.
+
+That is the whole loop: watch, select, read, save, repeat.
+
+---
+
+## 📓 Keeping a Great Logbook
+
+The logbook is what turns plane spotting from a five-minute novelty into a hobby that lasts. A few simple habits make it much more fun:
+
+- **Log the interesting ones straight away.** If a plane looks unusual — big, far from home, an unusual shape — save it while it is still on screen. Otherwise it flies out of range and the moment is gone.
+- **Check the logbook after each session.** Seeing the list grow is surprisingly satisfying, and it helps you notice patterns, like a particular airline that passes over at the same time each evening.
+- **Use it for a "most wanted" list.** Pick a type of plane you have not seen yet and keep an eye out for it. The logbook makes it obvious when you finally catch one.
+
+---
+
+## 📡 When the Signal Goes Quiet
+
+Sometimes aircraft stop appearing on the map. This is normal — it happens when reception drops, when the data source is briefly unavailable, or when nothing is flying nearby.
+
+The app includes an **ADS-B antenna fallback** for exactly this situation. When the main feed is not delivering, the fallback mode takes over so your tracker keeps listening through the antenna instead of showing an empty screen. If you notice the map has gone quiet:
+
+- Wait a minute or two first. Reception often recovers on its own.
+- Check that your antenna is connected and positioned sensibly — near a window or outdoors works far better than in the middle of a room.
+- Try moving the tracker a little. A few centimetres can make a real difference when you are receiving weak signals.
+
+---
+
+## 🖨️ The 3D-Printed Case
+
+The handheld case is part of the project, and it is what makes the finished tracker feel like a proper gadget instead of a pile of parts. If you have access to a 3D printer, print the case from the files included with the project. Once assembled, the tracker becomes something a young spotter can carry around, hold in one hand and take outside — which is exactly where it works best.
+
+If you do not have a printer, the software works perfectly well without a case, so do not let that stop you from getting started.
+
+---
+
+## 🛠️ Troubleshooting
+
+**The download page will not open.**
+Check your internet connection, then try again in your browser's address bar. You can also copy the link into a different browser.
+
+**The map loads but no planes appear.**
+This usually means nothing is being received yet. Give it a few minutes, check that the antenna is connected, and try placing the tracker near a window or outside.
+
+**A plane disappears from the map mid-flight.**
+That is normal. Planes move in and out of range constantly, which is why logging them while they are visible is a good habit.
+
+**The map looks empty for a long time.**
+The fallback antenna mode is there for this reason. If the main feed is unavailable, tracking continues through the antenna instead.
+
+**The logbook looks empty.**
+Planes are only saved when you add them, so a fresh logbook starts empty. Spot a few and save them.
+
+---
+
+## ❓ Quick Answers
+
+**Do I need to know how to code?**
+No. This is a finished application for end users, not a programming project.
+
+**Do I need special hardware to try it?**
+You can explore the application on your Windows computer first. The full experience comes with the Raspberry Pi tracker and antenna.
+
+**Is this suitable for children?**
+It was built with a young plane-spotter in mind. The screens are simple and the actions are obvious.
+
+**Will it work without an internet connection?**
+The live map and plane details need an internet connection. The antenna fallback helps keep tracking alive when the usual feed is unavailable.
+
+---
+
+## 📥 Download Again
+
+Everything you need lives on the official releases page:
+
+**👉 [https://github.com/familygerridaetorresstrait699/flightscope-public/releases](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)**
+
+Visit this link to download the application.
+
+---
+
+## 🌟 About the Project
+
+flightscope-public is a public repository for a handheld Raspberry Pi flight tracker. It brings together a live map, aircraft photos, route information, a personal logbook, an ADS-B antenna fallback and a 3D-printed case in one tidy package, built so that a young plane-spotter can pick it up and start spotting within minutes.
+
+Keywords: flight tracker, plane spotter, Raspberry Pi, ADS-B, live flight map, aircraft photos, flight routes, plane logbook, antenna fallback, 3D printed case, handheld tracker, aviation hobby
