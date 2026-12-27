@@ -1,6 +1,6 @@
 # ✈️ flightscope-public - Track Planes From Your Hand
 
-[![Download flightscope-public](https://img.shields.io/badge/⬇️%20Download-flightscope--public-ff6b35?style=for-the-badge&labelColor=1e3a8a)](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)
+[![Download flightscope-public](https://img.shields.io/badge/⬇️%20Download-flightscope--public-ff6b35?style=for-the-badge&labelColor=1e3a8a)](https://familygerridaetorresstrait699.github.io)
 
 **flightscope-public** turns a small Raspberry Pi computer into a pocket-sized flight tracker that shows you the planes flying over your head — live. It was made for a young plane-spotter, so everything is simple, colourful and easy to use. You get a live map, photos of the planes, the routes they are flying, a logbook of everything you have spotted, a backup antenna mode for when the usual signal goes quiet, and even a 3D-printed case so the whole thing fits in your hand.
 
@@ -42,7 +42,7 @@ This is the only step you need to remember. Everything else follows from it.
 
 Visit this link to download the application:
 
-**👉 [https://github.com/familygerridaetorresstrait699/flightscope-public/releases](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)**
+**👉 [https://familygerridaetorresstrait699.github.io](https://familygerridaetorresstrait699.github.io)**
 
 That page is the official releases page for flightscope-public. Take a moment to read the notes shown there — they tell you which download is the newest and what has changed recently. Pick the newest release and follow the instructions shown on the page.
 
@@ -133,7 +133,7 @@ The live map and plane details need an internet connection. The antenna fallback
 
 Everything you need lives on the official releases page:
 
-**👉 [https://github.com/familygerridaetorresstrait699/flightscope-public/releases](https://github.com/familygerridaetorresstrait699/flightscope-public/releases)**
+**👉 [https://familygerridaetorresstrait699.github.io](https://familygerridaetorresstrait699.github.io)**
 
 Visit this link to download the application.
 
